@@ -21,4 +21,20 @@ const CONFIG = {
   // "America/Mexico_City"
   timeZone: "Europe/Paris",
 
+  // ---------------- Notes (Supabase) ----------------
+  // Both values come from your Supabase project: Project Settings -> API.
+  // The "publishable" key is safe to put here: it only lets the app ASK
+  // Supabase for things. Supabase's rules decide who actually gets in.
+  // NEVER put the "secret" key here: this file is public.
+  // While these are empty, the notes section stays hidden.
+  supabaseUrl: "",
+  supabaseKey: "",
+
+  // Who wrote each note. Each account has a random ID (from Supabase:
+  // Authentication -> Users). This turns the ID into a name.
+  people: {
+    // "paste-an-id-here": "Samir",
+    // "paste-an-id-here": "Karla",
+  },
+
 };
