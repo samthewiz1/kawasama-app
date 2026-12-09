@@ -14,57 +14,77 @@
   <!-- ===================== CONTENT ===================== -->
   <main class="page">
 
-    <!-- COUNTDOWN: the four boxes. The code finds each number by its id and fills it in. -->
-    <section id="countdown" class="countdown">
-      <div class="unit"><span id="days" class="number">0</span><span class="label">Days</span></div>
-      <div class="unit"><span id="hours" class="number">00</span><span class="label">Hours</span></div>
-      <div class="unit"><span id="minutes" class="number">00</span><span class="label">Minutes</span></div>
-      <div class="unit"><span id="seconds" class="number">00</span><span class="label">Seconds</span></div>
+    <!-- SIGN-IN: shown when you're not signed in on this phone -->
+    <!-- "autocomplete" lets your phone offer to save and fill in the password -->
+    <section id="signin" class="hidden">
+      <form id="signin-form" class="stack">
+        <label for="email" class="field-label">Sign in</label>
+        <input id="email" type="email" required autocomplete="username" placeholder="Email">
+        <input id="password" type="password" required autocomplete="current-password" placeholder="Password">
+        <button type="submit" id="signin-button">Sign in</button>
+      </form>
+      <p id="signin-status" class="status"></p>
     </section>
 
-    <!-- The message shown once the moment arrives. Hidden until then. -->
-    <p id="message" class="message hidden">Kawasama time!</p>
+    <!-- THE APP: shown once you're signed in -->
+    <div id="app" class="app hidden">
 
-    <!-- NOTES: hidden until Supabase is set up in config.js -->
-    <section id="notes" class="notes hidden">
-      <h2 class="notes-title">Notes</h2>
+      <!-- COUNTDOWN: the four boxes. The code finds each number by its id and fills it in. -->
+      <section id="countdown" class="countdown hidden">
+        <div class="unit"><span id="days" class="number">0</span><span class="label">Days</span></div>
+        <div class="unit"><span id="hours" class="number">00</span><span class="label">Hours</span></div>
+        <div class="unit"><span id="minutes" class="number">00</span><span class="label">Minutes</span></div>
+        <div class="unit"><span id="seconds" class="number">00</span><span class="label">Seconds</span></div>
+      </section>
 
-      <!-- Sign-in: shown when you're not signed in on this phone -->
-      <div id="signin">
-        <!-- "autocomplete" lets your phone offer to save and fill in the password -->
-        <form id="signin-form" class="stack">
-          <label for="email" class="field-label">Sign in to see notes</label>
-          <input id="email" type="email" required autocomplete="username" placeholder="Email">
-          <input id="password" type="password" required autocomplete="current-password" placeholder="Password">
-          <button type="submit" id="signin-button">Sign in</button>
+      <!-- The message shown once the moment arrives. Hidden until then. -->
+      <p id="message" class="message hidden">Kawasama time!</p>
+      <p id="meetup-status" class="status"></p>
+
+      <!-- SET NEXT MEETUP: a button that opens a small form -->
+      <section class="meetup">
+        <button type="button" id="meetup-toggle" class="link-button">Set next meetup</button>
+        <form id="meetup-form" class="stack hidden">
+          <label class="field-label" for="meetup-date">Date</label>
+          <input id="meetup-date" type="date" required>
+          <label class="field-label" for="meetup-time">Time (as the clock reads there)</label>
+          <input id="meetup-time" type="time" required>
+          <label class="field-label" for="meetup-place">Where</label>
+          <select id="meetup-place" required></select>
+          <button type="submit" id="meetup-save">Save</button>
+          <button type="button" id="meetup-cancel" class="link-button">Cancel</button>
+          <p id="meetup-form-status" class="status"></p>
         </form>
-        <p id="signin-status" class="status"></p>
-      </div>
+      </section>
 
-      <!-- Notes: shown once you're signed in -->
-      <div id="notes-area" class="hidden">
+      <!-- NOTES -->
+      <section id="notes" class="notes">
+        <h2 class="notes-title">Notes</h2>
         <form id="note-form" class="stack">
           <textarea id="note-text" rows="3" maxlength="1000" placeholder="Leave a note…" required></textarea>
           <button type="submit" id="send-note">Send</button>
         </form>
         <p id="notes-status" class="status"></p>
         <ul id="notes-list" class="notes-list"></ul>
-        <button type="button" id="sign-out" class="link-button">Sign out</button>
-      </div>
-    </section>
+      </section>
+
+      <button type="button" id="sign-out" class="link-button">Sign out</button>
+    </div>
 
   </main>
 
   <!-- ===================== BEHAVIOR ===================== -->
   <!-- Order matters: settings first, then the code that uses them. -->
   <script src="config.js"></script>
-  <script src="countdown.js"></script>
   <!-- Supabase's ready-made code for talking to the database, loaded from a
        trusted public library host. "integrity" is a fingerprint: if the file
        were ever tampered with, the browser would refuse to run it. -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"
           integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ"
           crossorigin="anonymous"></script>
+  <script src="countdown.js"></script>
+  <script src="meetup.js"></script>
   <script src="notes.js"></script>
+  <script src="account.js"></script>
 </body>
 </html>

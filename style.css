@@ -8,6 +8,7 @@
   --text: #f5f5f7;
   --muted: #8e8e98;
   --box: #17171d;
+  color-scheme: dark; /* makes the phone's date and time pickers dark too */
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -31,6 +32,29 @@ body {
   flex-direction: column;
   gap: 40px;
   padding-top: 8vh;
+}
+
+/* The signed-in app: same column, same spacing */
+.app {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.app.hidden { display: none; }
+
+/* Don't leave a gap for a status line with nothing to say */
+.app > .status:empty { display: none; }
+
+/* ---------------- Set next meetup ---------------- */
+
+.meetup {
+  display: flex;
+  flex-direction: column;
+}
+
+#meetup-toggle {
+  align-self: center;
 }
 
 /* ---------------- Countdown ---------------- */
@@ -97,7 +121,8 @@ body {
 
 /* font-size 16px stops iPhones zooming in when you tap a box */
 input,
-textarea {
+textarea,
+select {
   font: inherit;
   font-size: 16px;
   color: var(--text);
@@ -106,6 +131,7 @@ textarea {
   border-radius: 14px;
   padding: 14px;
   width: 100%;
+  min-height: 52px; /* iPhones shrink empty date boxes without this */
   resize: vertical;
 }
 

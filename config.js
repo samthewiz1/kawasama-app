@@ -1,32 +1,26 @@
 // =====================================================================
 //  SETTINGS: everything you might want to change lives in this file.
 //  After changing something: save, then commit and push.
+//  (The meetup date itself is set inside the app, not here.)
 // =====================================================================
 
 const CONFIG = {
 
-  // ---------------- Countdown ----------------
-  // Type the date and time as you'd read it on a clock in timeZone.
-  //  - month: 1 = January ... 12 = December
-  //  - hour uses the 24-hour clock: 9 = 9 AM, 12 = noon, 15 = 3 PM, 0 = midnight
-  target: {
-    year: 2026,
-    month: 12,
-    day: 19,
-    hour: 12,
-    minute: 30,
-  },
-  // Where the meeting happens. Both phones count down to the same moment,
-  // wherever each of you is. Examples: "Europe/Paris", "America/New_York",
-  // "America/Mexico_City"
-  timeZone: "Europe/Paris",
+  // ---------------- Places for "Set next meetup" ----------------
+  // Each place needs a name (what you see) and its time zone, so the
+  // countdown hits zero at the right moment. To add a place, copy a line.
+  // Time zone names: https://en.wikipedia.org/wiki/List_of_tz_database_time_zones
+  places: [
+    { name: "Paris",       timeZone: "Europe/Paris" },
+    { name: "Boston",      timeZone: "America/New_York" },
+    { name: "Mexico City", timeZone: "America/Mexico_City" },
+  ],
 
-  // ---------------- Notes (Supabase) ----------------
+  // ---------------- Supabase (the online database) ----------------
   // Both values come from your Supabase project: Project Settings -> API.
   // The "publishable" key is safe to put here: it only lets the app ASK
   // Supabase for things. Supabase's rules decide who actually gets in.
   // NEVER put the "secret" key here: this file is public.
-  // While these are empty, the notes section stays hidden.
   supabaseUrl: "https://erxojguutrmqpsnsbgdt.supabase.co",
   supabaseKey: "sb_publishable_E7mCcYFz5Ugiqf5dIcbEdA_WnD8WcS0",
 
