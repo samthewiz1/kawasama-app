@@ -36,6 +36,14 @@
     <!-- THE APP: shown once you're signed in -->
     <div id="app" class="app hidden">
 
+      <!-- DISTANCE: how far apart you are (locations rounded to about 10 km) -->
+      <section id="distance" class="distance">
+        <p id="distance-text" class="distance-text"></p>
+        <p id="distance-detail" class="status"></p>
+        <button type="button" id="share-location" class="secondary-button hidden">Share my location</button>
+        <button type="button" id="stop-sharing" class="link-button hidden">Stop sharing my location</button>
+      </section>
+
       <!-- COUNTDOWN: the four boxes. The code finds each number by its id and fills it in. -->
       <section id="countdown" class="countdown hidden">
         <div class="unit"><span id="days" class="number">0</span><span class="label">Days</span></div>
@@ -92,6 +100,7 @@
   <script src="countdown.js"></script>
   <script src="meetup.js"></script>
   <script src="notes.js"></script>
+  <script src="location.js"></script>
   <script src="account.js"></script>
 </body>
 </html>

@@ -22,10 +22,12 @@ function setSignedIn(isSignedIn) {
   if (isSignedIn) {
     loadMeetup();
     loadNotes();
+    refreshLocation();
     startLiveUpdates();
   } else {
     stopLiveUpdates();
-    forgetMeetup(); // remove this phone's saved copy of the date
+    forgetMeetup();     // remove this phone's saved copy of the date
+    setSharing(false);  // the next person to sign in here decides for themselves
   }
 }
 
@@ -42,6 +44,7 @@ function startLiveUpdates() {
     .channel("live-updates")
     .on("postgres_changes", { event: "*", schema: "public", table: "notes" }, () => loadNotes())
     .on("postgres_changes", { event: "INSERT", schema: "public", table: "meetups" }, () => loadMeetup())
+    .on("postgres_changes", { event: "*", schema: "public", table: "locations" }, () => loadDistance())
     .subscribe();
 }
 
@@ -93,6 +96,7 @@ document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "visible" && signedIn) {
     loadMeetup();
     loadNotes();
+    refreshLocation();
   }
 });
 

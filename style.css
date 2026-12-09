@@ -46,6 +46,34 @@ body {
 /* Don't leave a gap for a status line with nothing to say */
 .app > .status:empty { display: none; }
 
+/* ---------------- Distance ---------------- */
+
+.distance {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.distance-text {
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.distance-text:empty,
+.distance .status:empty { display: none; }
+
+.distance .status { margin: 6px 0; }
+
+/* A quieter button than the main white ones */
+.secondary-button {
+  background: var(--box);
+  color: var(--text);
+  border: 1px solid #2a2a33;
+  padding: 12px 20px;
+  margin-top: 6px;
+}
+
 /* ---------------- Set next meetup ---------------- */
 
 .meetup {
