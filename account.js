@@ -22,9 +22,33 @@ function setSignedIn(isSignedIn) {
   if (isSignedIn) {
     loadMeetup();
     loadNotes();
+    startLiveUpdates();
   } else {
+    stopLiveUpdates();
     forgetMeetup(); // remove this phone's saved copy of the date
   }
+}
+
+// ---------- Live updates ----------
+// While the app is open, keep a line open to the database. When a note
+// is added or deleted, or a new meetup date is saved, the database TELLS
+// the app, and the app reloads that part. (Without this, the app only
+// finds out when it opens or when you come back to it.)
+let liveLine = null;
+
+function startLiveUpdates() {
+  if (liveLine) return; // already open
+  liveLine = db
+    .channel("live-updates")
+    .on("postgres_changes", { event: "*", schema: "public", table: "notes" }, () => loadNotes())
+    .on("postgres_changes", { event: "INSERT", schema: "public", table: "meetups" }, () => loadMeetup())
+    .subscribe();
+}
+
+function stopLiveUpdates() {
+  if (!liveLine) return;
+  db.removeChannel(liveLine);
+  liveLine = null;
 }
 
 // Supabase tells us when the app opens, and whenever you sign in or out.
