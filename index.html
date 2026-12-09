@@ -31,16 +31,12 @@
 
       <!-- Sign-in: shown when you're not signed in on this phone -->
       <div id="signin">
-        <form id="email-form" class="stack">
+        <!-- "autocomplete" lets your phone offer to save and fill in the password -->
+        <form id="signin-form" class="stack">
           <label for="email" class="field-label">Sign in to see notes</label>
-          <input id="email" type="email" required autocomplete="email" placeholder="Your email">
-          <button type="submit">Email me a code</button>
-        </form>
-        <form id="code-form" class="stack hidden">
-          <label for="code" class="field-label">Code from your email</label>
-          <input id="code" type="text" required inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="Code">
-          <button type="submit">Sign in</button>
-          <button type="button" id="restart-signin" class="link-button">Use a different email</button>
+          <input id="email" type="email" required autocomplete="username" placeholder="Email">
+          <input id="password" type="password" required autocomplete="current-password" placeholder="Password">
+          <button type="submit" id="signin-button">Sign in</button>
         </form>
         <p id="signin-status" class="status"></p>
       </div>

@@ -15,8 +15,6 @@
   // Shortcut for finding things on the page by their id
   const $ = (id) => document.getElementById(id);
 
-  let emailForCode = ""; // remembered between "send code" and "sign in"
-
   $("notes").classList.remove("hidden");
 
   // ---------- Which view to show: sign-in, or the notes themselves ----------
@@ -30,51 +28,27 @@
   db.auth.getSession().then(({ data }) => showSignedIn(Boolean(data.session)));
   db.auth.onAuthStateChange((event, session) => showSignedIn(Boolean(session)));
 
-  // ---------- Sign in, step 1: email a code ----------
-  $("email-form").addEventListener("submit", async (event) => {
+  // ---------- Sign in with email and password ----------
+  // The app can only sign in to accounts that already exist. New accounts
+  // can only be made in Supabase (and sign-ups are turned off there).
+  $("signin-form").addEventListener("submit", async (event) => {
     event.preventDefault(); // stop the browser reloading the page
-    emailForCode = $("email").value.trim();
-    setStatus("signin-status", "Sending…");
+    $("signin-button").disabled = true;
+    setStatus("signin-status", "Signing in…");
 
-    const { error } = await db.auth.signInWithOtp({
-      email: emailForCode,
-      options: { shouldCreateUser: false }, // never create new accounts from the app
+    const { error } = await db.auth.signInWithPassword({
+      email: $("email").value.trim(),
+      password: $("password").value,
     });
 
+    $("signin-button").disabled = false;
     if (error) {
-      setStatus("signin-status", "Couldn't send a code. Check the email address, or wait a minute and try again.");
+      setStatus("signin-status", "That email and password didn't work. Check them and try again.");
       return;
     }
-    $("email-form").classList.add("hidden");
-    $("code-form").classList.remove("hidden");
-    setStatus("signin-status", "Check your email for a code.");
-    $("code").focus();
-  });
-
-  // ---------- Sign in, step 2: type the code ----------
-  $("code-form").addEventListener("submit", async (event) => {
-    event.preventDefault();
-    setStatus("signin-status", "Checking…");
-
-    const { error } = await db.auth.verifyOtp({
-      email: emailForCode,
-      token: $("code").value.trim(),
-      type: "email",
-    });
-
-    if (error) {
-      setStatus("signin-status", "That code didn't work. Check it, or request a new one.");
-      return;
-    }
+    $("password").value = "";
     setStatus("signin-status", "");
     // onAuthStateChange (above) now switches to the notes view
-  });
-
-  // "Use a different email": go back to step 1
-  $("restart-signin").addEventListener("click", () => {
-    $("code-form").classList.add("hidden");
-    $("email-form").classList.remove("hidden");
-    setStatus("signin-status", "");
   });
 
   // ---------- Load and show notes ----------
