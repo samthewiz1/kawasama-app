@@ -33,8 +33,8 @@ const CONFIG = {
   // Who wrote each note. Each account has a random ID (from Supabase:
   // Authentication -> Users). This turns the ID into a name.
   people: {
-    "5f1511fa-3207-499b-aa90-26df4f851238": "Samir",
-    "67c27491-c654-429f-82d7-bf7027bbd1cd": "Karla",
+    "5f1511fa-3207-499b-aa90-26df4f851238": "Samo",
+    "67c27491-c654-429f-82d7-bf7027bbd1cd": "Kawa",
   },
 
 };
