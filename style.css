@@ -180,6 +180,18 @@ button:disabled { opacity: 0.5; }
   font-size: 0.8rem;
   color: var(--muted);
   margin-bottom: 6px;
+  display: flex;                    /* name/time on the left, Delete on the right */
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.note-delete {
+  background: none;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 400;
+  padding: 4px 0 4px 12px;          /* bigger tap area without looking bigger */
 }
 
 .note-body {

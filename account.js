@@ -8,7 +8,8 @@
 // It also remembers who's signed in, so you only sign in once per phone.
 const db = supabase.createClient(CONFIG.supabaseUrl, CONFIG.supabaseKey);
 
-let signedIn = null; // not known yet
+let signedIn = null;      // not known yet
+let currentUserId = null; // the signed-in account's ID (notes.js uses it to spot your own notes)
 
 // Show the sign-in box, or the app, and load data when signed in
 function setSignedIn(isSignedIn) {
@@ -30,7 +31,10 @@ function setSignedIn(isSignedIn) {
 // (setTimeout waits a moment first: Supabase asks apps not to load data
 // from inside this notification itself.)
 db.auth.onAuthStateChange((event, session) => {
-  setTimeout(() => setSignedIn(Boolean(session)), 0);
+  setTimeout(() => {
+    currentUserId = session ? session.user.id : null;
+    setSignedIn(Boolean(session));
+  }, 0);
 });
 
 // ---------- Sign in with email and password ----------

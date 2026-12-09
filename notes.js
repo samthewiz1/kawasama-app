@@ -27,7 +27,20 @@ async function loadNotes() {
     const meta = document.createElement("div");
     meta.className = "note-meta";
     const who = CONFIG.people[note.author_id] || "Someone";
-    meta.textContent = `${who} · ${formatTime(note.created_at)}`;
+    const whoAndWhen = document.createElement("span");
+    whoAndWhen.textContent = `${who} · ${formatTime(note.created_at)}`;
+    meta.append(whoAndWhen);
+
+    // Your own notes get a Delete button. (This only hides the button on
+    // other notes; the database rule is what actually prevents deleting them.)
+    if (note.author_id === currentUserId) {
+      const deleteButton = document.createElement("button");
+      deleteButton.type = "button";
+      deleteButton.className = "note-delete";
+      deleteButton.textContent = "Delete";
+      deleteButton.addEventListener("click", () => deleteNote(note.id));
+      meta.append(deleteButton);
+    }
 
     const body = document.createElement("p");
     body.className = "note-body";
@@ -38,6 +51,25 @@ async function loadNotes() {
     item.append(meta, body);
     list.append(item);
   }
+}
+
+// ---------- Delete one of your notes ----------
+async function deleteNote(noteId) {
+  // The phone's own "Are you sure?" pop-up. Cancel = stop here.
+  if (!confirm("Delete this note? This can't be undone.")) return;
+
+  // count: "exact" asks the database how many notes it actually deleted.
+  // If its rules said no, it deletes 0 without calling it an error.
+  const { error, count } = await db
+    .from("notes")
+    .delete({ count: "exact" })
+    .eq("id", noteId);
+
+  if (error || count === 0) {
+    setText("notes-status", "Couldn't delete that note. Try again in a moment.");
+    return;
+  }
+  loadNotes();
 }
 
 // Shows the time in each phone's own time zone, e.g. "Dec 8, 3:42 PM"
