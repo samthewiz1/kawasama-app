@@ -15,6 +15,7 @@
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 
+// (Emoji are written as codes like \u{1F389}, so copying this file can never garble them)
 const REMINDER_HOUR = 17; // 5 PM, on each person's own clock
 const SITE = "https://samir-karla-countdown.netlify.app";
 
@@ -65,7 +66,7 @@ Deno.serve(async (req) => {
     let sent = 0;
     const problems: string[] = [];
     for (const phone of phones) {
-      const result = await notify(phone, { title: "Kawasama", body: "🎉 Notifications work! You'll get a reminder at 5 PM if you haven't taken your photo." });
+      const result = await notify(phone, { title: "Kawasama", body: "\u{1F389} Notifications work! You'll get a reminder at 5 PM if you haven't taken your photo." });
       if (result.ok) sent++;
       else problems.push(result.problem);
     }
@@ -88,7 +89,7 @@ Deno.serve(async (req) => {
       const { data: photos } = await db.from("daily_photos").select("day").eq("user_id", phone.user_id).eq("day", day);
       if (photos && photos.length) continue;
 
-      if ((await notify(phone, { title: "Kawasama", body: "📷 Don't forget today's Kawasama photo!" })).ok) sent++;
+      if ((await notify(phone, { title: "Kawasama", body: "\u{1F4F7} Don't forget today's Kawasama photo!" })).ok) sent++;
     }
     return reply({ sent });
   }
