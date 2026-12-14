@@ -22,9 +22,17 @@ const SITE = "https://samir-karla-countdown.netlify.app";
 const VAPID_PUBLIC_KEY =
   "BKNtx4RPVEvEQZjHb53Kl12o5Gtqge8U03RMtPnnu9mQkinTgVxkShbvJoYfYPLMb4jsm93Z_Td8MBx74E9J0t0";
 
-// Full database access, for the program only (Supabase provides this key
-// to its own programs automatically; it never leaves Supabase)
-const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+// Full database access, for the program only. Supabase gives its own programs
+// this key automatically; it never leaves Supabase. Newer projects provide it
+// as SUPABASE_SECRET_KEYS, older ones as SUPABASE_SERVICE_ROLE_KEY: use whichever exists.
+function databaseKey() {
+  try {
+    const keys = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") || "{}");
+    if (keys.default) return keys.default;
+  } catch { /* not there: use the older one */ }
+  return Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+}
+const db = createClient(Deno.env.get("SUPABASE_URL")!, databaseKey());
 
 // The app calls this from a web page, so the answer must say "web pages may read this"
 const CORS = {
@@ -44,15 +52,24 @@ Deno.serve(async (req) => {
   if (mode === "test") {
     // Only for a signed-in person: check who's asking
     const token = (req.headers.get("Authorization") || "").replace("Bearer ", "");
-    const { data } = await db.auth.getUser(token);
-    if (!data || !data.user) return reply({ error: "Not signed in" }, 401);
-
-    const { data: phones } = await db.from("push_subscriptions").select("*").eq("user_id", data.user.id);
-    let sent = 0;
-    for (const phone of phones || []) {
-      if (await notify(phone, { title: "Kawasama", body: "🎉 Notifications work! You'll get a reminder at 5 PM if you haven't taken your photo." })) sent++;
+    const { data, error: whoError } = await db.auth.getUser(token);
+    if (!data || !data.user) {
+      return reply({ error: "Not signed in" + (whoError && token ? ` (${whoError.message})` : "") }, 401);
     }
-    return reply({ sent });
+
+    const { data: phones, error } = await db.from("push_subscriptions").select("*").eq("user_id", data.user.id);
+    if (error) return reply({ sent: 0, reason: `Couldn't read phones: ${error.message}` });
+    if (!phones || !phones.length) return reply({ sent: 0, reason: "No phone saved for you yet. Tap Turn on daily reminders again." });
+
+    // Try every phone, and report what Apple said if it didn't work
+    let sent = 0;
+    const problems: string[] = [];
+    for (const phone of phones) {
+      const result = await notify(phone, { title: "Kawasama", body: "🎉 Notifications work! You'll get a reminder at 5 PM if you haven't taken your photo." });
+      if (result.ok) sent++;
+      else problems.push(result.problem);
+    }
+    return reply({ sent, reason: problems.join("; ") });
   }
 
   // ---------- The daily reminder (run every hour by the schedule) ----------
@@ -71,7 +88,7 @@ Deno.serve(async (req) => {
       const { data: photos } = await db.from("daily_photos").select("day").eq("user_id", phone.user_id).eq("day", day);
       if (photos && photos.length) continue;
 
-      if (await notify(phone, { title: "Kawasama", body: "📷 Don't forget today's Kawasama photo!" })) sent++;
+      if ((await notify(phone, { title: "Kawasama", body: "📷 Don't forget today's Kawasama photo!" })).ok) sent++;
     }
     return reply({ sent });
   }
@@ -95,7 +112,17 @@ function localDayAndHour(timeZone: string, now: Date) {
 //  the secret key so Apple knows it really comes from this app.
 // =====================================================================
 
+// Returns { ok: true }, or { ok: false, problem: "what went wrong" }
 async function notify(phone: any, message: { title: string; body: string }) {
+  try {
+    return await sendOne(phone, message);
+  } catch (problem) {
+    console.error("Sending failed:", problem);
+    return { ok: false, problem: `Program error: ${problem instanceof Error ? problem.message : problem}` };
+  }
+}
+
+async function sendOne(phone: any, message: { title: string; body: string }) {
   const body = await encryptMessage(
     fromBase64Url(phone.p256dh),
     fromBase64Url(phone.auth),
@@ -116,7 +143,10 @@ async function notify(phone: any, message: { title: string; body: string }) {
   if (response.status === 404 || response.status === 410) {
     await db.from("push_subscriptions").delete().eq("endpoint", phone.endpoint);
   }
-  return response.ok;
+  if (response.ok) return { ok: true, problem: "" };
+  const said = (await response.text()).slice(0, 200);
+  console.error("Apple said:", response.status, said);
+  return { ok: false, problem: `Apple said ${response.status} ${said}` };
 }
 
 // ---------- The signature: "this really comes from Kawasama" (RFC 8292) ----------

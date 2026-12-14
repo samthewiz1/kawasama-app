@@ -70,7 +70,12 @@ document.getElementById("reminders-test").addEventListener("click", async () => 
   setText("reminders-status", "Sending a test…");
   const { data, error } = await db.functions.invoke("daily-reminder", { body: { mode: "test" } });
   if (error || !data || !data.sent) {
-    setText("reminders-status", "The test didn't send. Tell Claude what happened!");
+    // Show the reason, so it can be fixed (Claude can read this)
+    let reason = data && data.reason;
+    if (error) {
+      try { reason = (await error.context.json()).error; } catch { reason = error.message; }
+    }
+    setText("reminders-status", `The test didn't send. Tell Claude: ${reason || "no reason given"}`);
   } else {
     setText("reminders-status", "Test sent! It should appear in a few seconds.");
   }
