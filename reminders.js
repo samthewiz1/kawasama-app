@@ -25,7 +25,7 @@ async function setupReminders() {
     const address = await helper.pushManager.getSubscription();
     if (address) {
       await saveAddress(address);
-      showReminders("Daily reminders are on: 5 PM, only if you haven't taken your photo yet.", { test: true });
+      showReminders("Daily reminders are on: 5 PM, only if you haven't taken your photo yet.", {});
     } else {
       showReminders("", { button: true });
     }
@@ -49,7 +49,7 @@ document.getElementById("reminders-on").addEventListener("click", async () => {
       applicationServerKey: fromBase64Url(CONFIG.pushPublicKey),
     });
     await saveAddress(address);
-    showReminders("Daily reminders are on: 5 PM, only if you haven't taken your photo yet.", { test: true });
+    showReminders("Daily reminders are on: 5 PM, only if you haven't taken your photo yet.", {});
   } catch (problem) {
     showReminders("Couldn't turn on reminders. Try again in a moment.", { button: true });
   }
@@ -65,27 +65,10 @@ async function saveAddress(address) {
   if (error) throw error;
 }
 
-// "Send me a test": asks the sending program at Supabase to send one now
-document.getElementById("reminders-test").addEventListener("click", async () => {
-  setText("reminders-status", "Sending a test…");
-  const { data, error } = await db.functions.invoke("daily-reminder", { body: { mode: "test" } });
-  if (error || !data || !data.sent) {
-    // Show the reason, so it can be fixed (Claude can read this)
-    let reason = data && data.reason;
-    if (error) {
-      try { reason = (await error.context.json()).error; } catch { reason = error.message; }
-    }
-    setText("reminders-status", `The test didn't send. Tell Claude: ${reason || "no reason given"}`);
-  } else {
-    setText("reminders-status", "Test sent! It should appear in a few seconds.");
-  }
-});
-
-// Show a message, the "Turn on" button, and/or the "Send me a test" button
-function showReminders(message, { button = false, test = false }) {
+// Show a message, and/or the "Turn on" button
+function showReminders(message, { button = false }) {
   setText("reminders-status", message);
   document.getElementById("reminders-on").classList.toggle("hidden", !button);
-  document.getElementById("reminders-test").classList.toggle("hidden", !test);
 }
 
 // Notification keys are written in "base64url"; the phone wants raw bytes
