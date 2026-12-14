@@ -98,11 +98,12 @@
      <!-- ========== DAILY VIEW: one photo each per day ========== -->
      <section id="view-daily" class="view hidden">
       <section class="daily">
-        <h2 class="notes-title">Today</h2>
+        <h2 id="daily-title" class="notes-title">Today</h2>
         <div class="photo-pair">
           <div id="daily-mine" class="photo-square"></div>
           <div id="daily-theirs" class="photo-square"></div>
         </div>
+        <button type="button" id="back-to-today" class="link-button hidden">Back to today</button>
         <p id="daily-status" class="status"></p>
         <!-- Hidden: the "Take today's photo" button opens this. On iPhone it
              offers Take Photo or Photo Library. -->
@@ -121,16 +122,6 @@
         </div>
         <div id="calendar-days" class="calendar-days"></div>
         <p id="calendar-status" class="status"></p>
-
-        <!-- The day you tapped: both photos, big -->
-        <div id="day-detail" class="day-detail hidden">
-          <h3 id="day-title" class="day-title"></h3>
-          <p id="day-status" class="status"></p>
-          <div class="photo-pair">
-            <div id="day-mine" class="photo-square"></div>
-            <div id="day-theirs" class="photo-square"></div>
-          </div>
-        </div>
       </section>
      </section>
 
@@ -142,6 +133,13 @@
         <ul id="trips-list" class="trips-list"></ul>
       </section>
      </section>
+
+     <!-- ========== BIG PHOTO VIEW: covers the screen when you tap a photo ========== -->
+     <div id="photo-viewer" class="photo-viewer hidden">
+      <button type="button" class="viewer-close" aria-label="Close">✕</button>
+      <img id="viewer-photo" class="viewer-photo" alt="">
+      <p id="viewer-caption" class="viewer-caption"></p>
+     </div>
 
      <!-- ========== TAB BAR: always visible at the bottom ========== -->
      <nav class="tab-bar">
