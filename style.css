@@ -2,13 +2,21 @@
    LOOK: colors, sizes and layout for the whole app.
    ===================================================================== */
 
-/* Colors live here in one place, so they're easy to change later */
+/* COLORS: every color in the app lives here, in one place (palette: sage and blush).
+   Everything below refers to these names, never to a color code directly.
+   Two spots can't read these names and repeat the background code by hand:
+   the theme-color line in index.html, and manifest.webmanifest. */
 :root {
-  --background: #0b0b0f;
-  --text: #f5f5f7;
-  --muted: #8e8e98;
-  --box: #17171d;
-  color-scheme: dark; /* makes the phone's date and time pickers dark too */
+  --background: #F4F5F0;  /* main app background (off-white) */
+  --text: #26302A;        /* all main text, headings and icons (dark green-gray) */
+  --accent: #5E7F62;      /* sage: countdown numbers, "Kawasama time!", the chosen tab. Large things only */
+  --secondary: #E9C9C1;   /* blush: buttons, with --text on top */
+  --muted: #6A716C;       /* small labels and captions. Darkened from #7D857F so small text is easy to read */
+  --surface: #FFFFFF;     /* cards and boxes: countdown boxes, notes, trips, text boxes */
+  --border: #DDE0D8;      /* thin outline around cards and boxes, and the line above the tab bar */
+  --bar: rgba(244, 245, 240, 0.92); /* the tab bar: the background color, slightly see-through */
+
+  color-scheme: light only; /* always light: the phone's dark mode can't flip any colors */
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -65,10 +73,10 @@ body {
   bottom: 0;
   display: flex;
   justify-content: center;
-  background: rgba(17, 17, 23, 0.92);
+  background: var(--bar);
   backdrop-filter: blur(12px);             /* frosted glass, like iPhone apps */
   -webkit-backdrop-filter: blur(12px);
-  border-top: 1px solid #23232b;
+  border-top: 1px solid var(--border);
   padding-bottom: env(safe-area-inset-bottom); /* room for the iPhone's swipe bar */
   z-index: 10;                             /* sits on top of everything else */
 }
@@ -93,7 +101,10 @@ body {
   opacity: 0.55;                          /* dimmed when not chosen */
 }
 
-.tab.active { color: var(--text); }
+.tab.active {
+  color: var(--text);
+  box-shadow: inset 0 2px 0 var(--accent); /* small sage line along the top of the chosen tab */
+}
 .tab.active .tab-icon { opacity: 1; }
 
 /* ---------------- Distance ---------------- */
@@ -115,11 +126,11 @@ body {
 
 .distance .status { margin: 6px 0; }
 
-/* A quieter button than the main white ones */
+/* "Share my location": a blush button like the others, kept the same size as before */
 .secondary-button {
-  background: var(--box);
+  background: var(--secondary);
   color: var(--text);
-  border: 1px solid #2a2a33;
+  border: 1px solid var(--secondary);
   padding: 12px 20px;
   margin-top: 6px;
 }
@@ -144,7 +155,8 @@ body {
 }
 
 .trip {
-  background: var(--box);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--border); /* thin outline, drawn inside so sizes don't change */
   border-radius: 14px;
   padding: 10px 18px;
 }
@@ -172,7 +184,8 @@ body {
 }
 
 .unit {
-  background: var(--box);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--border); /* thin outline, drawn inside so sizes don't change */
   border-radius: 20px;
   padding: 28px 8px 22px;
   text-align: center;
@@ -184,6 +197,7 @@ body {
   font-weight: 700;
   line-height: 1;
   font-variant-numeric: tabular-nums; /* every digit is the same width, so nothing wobbles */
+  color: var(--accent);
 }
 
 .label {
@@ -199,6 +213,7 @@ body {
   font-size: clamp(2.5rem, 12vw, 5rem);
   font-weight: 700;
   text-align: center;
+  color: var(--accent);
 }
 
 /* ---------------- Notes ---------------- */
@@ -229,20 +244,27 @@ select {
   font: inherit;
   font-size: 16px;
   color: var(--text);
-  background: var(--box);
-  border: 1px solid #2a2a33;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 14px;
   padding: 14px;
   width: 100%;
   min-height: 52px; /* iPhones shrink empty date boxes without this */
   resize: vertical;
+  caret-color: var(--text);
+}
+
+/* The grey hint text inside empty boxes, like "Leave a note…" */
+::placeholder {
+  color: var(--muted);
+  opacity: 1; /* some phones fade it further by default */
 }
 
 button {
   font: inherit;
   font-weight: 600;
-  color: var(--background);
-  background: var(--text);
+  color: var(--text);
+  background: var(--secondary);
   border: none;
   border-radius: 14px;
   padding: 14px;
@@ -274,7 +296,8 @@ button:disabled { opacity: 0.5; }
 }
 
 .note {
-  background: var(--box);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--border); /* thin outline, drawn inside so sizes don't change */
   border-radius: 16px;
   padding: 14px 16px;
 }
