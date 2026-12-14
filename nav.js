@@ -1,5 +1,5 @@
 // =====================================================================
-//  NAVIGATION: the tab bar at the bottom (Home, Notes, Trips).
+//  NAVIGATION: the tab bar at the bottom (Home, Notes, Daily, Trips).
 //  Everything is on one page. Tapping a tab just shows that view and
 //  hides the others, so switching is instant and nothing reloads.
 // =====================================================================
@@ -19,6 +19,7 @@ function showView(name) {
   window.scrollTo(0, 0); // start each view at the top
 
   if (name === "trips") loadTrips(); // fresh list every time you open Trips
+  if (name === "daily") loadDaily(); // and fresh photos every time you open Daily
 }
 
 // When a tab is tapped, show its view (each tab says which, in data-view)

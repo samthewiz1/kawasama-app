@@ -46,6 +46,7 @@ function startLiveUpdates() {
     .on("postgres_changes", { event: "*", schema: "public", table: "notes" }, () => loadNotes())
     .on("postgres_changes", { event: "INSERT", schema: "public", table: "meetups" }, () => loadMeetup())
     .on("postgres_changes", { event: "*", schema: "public", table: "locations" }, () => loadDistance())
+    .on("postgres_changes", { event: "*", schema: "public", table: "daily_photos" }, () => loadDaily())
     .subscribe();
 }
 
@@ -98,6 +99,7 @@ document.addEventListener("visibilitychange", () => {
     loadMeetup();
     loadNotes();
     refreshLocation();
+    loadDaily(); // also picks up a new day if it turned midnight
   }
 });
 

@@ -95,6 +95,21 @@
       </section>
      </section>
 
+     <!-- ========== DAILY VIEW: one photo each per day ========== -->
+     <section id="view-daily" class="view hidden">
+      <section class="daily">
+        <h2 class="notes-title">Today</h2>
+        <div class="photo-pair">
+          <div id="daily-mine" class="photo-square"></div>
+          <div id="daily-theirs" class="photo-square"></div>
+        </div>
+        <p id="daily-status" class="status"></p>
+        <!-- Hidden: the "Take today's photo" button opens this. On iPhone it
+             offers Take Photo or Photo Library. -->
+        <input id="daily-input" type="file" accept="image/*" class="hidden">
+      </section>
+     </section>
+
      <!-- ========== TRIPS VIEW ========== -->
      <section id="view-trips" class="view hidden">
       <section class="trips">
@@ -108,6 +123,7 @@
      <nav class="tab-bar">
       <button type="button" class="tab" data-view="home"><span class="tab-icon">⏳</span>Home</button>
       <button type="button" class="tab" data-view="notes"><span class="tab-icon">💌</span>Notes</button>
+      <button type="button" class="tab" data-view="daily"><span class="tab-icon">📷</span>Daily</button>
       <button type="button" class="tab" data-view="trips"><span class="tab-icon">🗺️</span>Trips</button>
      </nav>
     </div>
@@ -128,6 +144,7 @@
   <script src="notes.js"></script>
   <script src="location.js"></script>
   <script src="trips.js"></script>
+  <script src="daily.js"></script>
   <script src="nav.js"></script>
   <script src="account.js"></script>
 </body>

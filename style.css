@@ -135,6 +135,58 @@ body {
   margin-top: 6px;
 }
 
+/* ---------------- Daily photos ---------------- */
+
+/* Two squares side by side: you and the other person */
+.photo-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.photo-square {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.photo-name {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+/* A square card; the photo fills it, trimmed at the edges if needed */
+.photo-frame {
+  width: 100%;
+  aspect-ratio: 1;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.photo-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.photo-take {
+  margin: 12px;
+  font-size: 0.9rem;
+}
+
+.photo-empty {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.daily .status:empty { display: none; }
+
 /* ---------------- Past trips ---------------- */
 
 .trips {
