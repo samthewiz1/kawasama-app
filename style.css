@@ -43,6 +43,13 @@ body {
   padding-top: 8vh;
 }
 
+/* Notes, Daily and Trips start right at the top: the extra space above is
+   only for Home (and the sign-in screen). ":has" means "a page that has...":
+   here, a signed-in app whose Home view is hidden. */
+.page:has(#app:not(.hidden) > #view-home.hidden) {
+  padding-top: 0;
+}
+
 /* The signed-in app. The bottom padding leaves room so the tab bar
    never covers the last thing on the screen. */
 .app {
