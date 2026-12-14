@@ -108,6 +108,30 @@
              offers Take Photo or Photo Library. -->
         <input id="daily-input" type="file" accept="image/*" class="hidden">
       </section>
+
+      <!-- CALENDAR: look back at any day -->
+      <section class="calendar">
+        <div class="calendar-header">
+          <button type="button" id="calendar-prev" class="link-button calendar-arrow" aria-label="Previous month">‹</button>
+          <h2 id="calendar-month" class="calendar-month"></h2>
+          <button type="button" id="calendar-next" class="link-button calendar-arrow" aria-label="Next month">›</button>
+        </div>
+        <div class="calendar-weekdays">
+          <span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span>
+        </div>
+        <div id="calendar-days" class="calendar-days"></div>
+        <p id="calendar-status" class="status"></p>
+
+        <!-- The day you tapped: both photos, big -->
+        <div id="day-detail" class="day-detail hidden">
+          <h3 id="day-title" class="day-title"></h3>
+          <p id="day-status" class="status"></p>
+          <div class="photo-pair">
+            <div id="day-mine" class="photo-square"></div>
+            <div id="day-theirs" class="photo-square"></div>
+          </div>
+        </div>
+      </section>
      </section>
 
      <!-- ========== TRIPS VIEW ========== -->

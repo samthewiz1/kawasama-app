@@ -1,6 +1,7 @@
 // =====================================================================
 //  DAILY PHOTOS: one photo each per day.
-//  Step 1: today's two photos, and taking (or replacing) yours.
+//  At the top: today's two photos, and taking (or replacing) yours.
+//  Below: a calendar to look back at any day.
 //  The files go in Supabase's private photo storage ("daily-photos");
 //  the daily_photos table remembers who took which photo on which day.
 // =====================================================================
@@ -46,12 +47,15 @@ async function loadDaily() {
 
   // You first, then the other person
   const otherId = Object.keys(CONFIG.people).find((id) => id !== currentUserId);
-  showPhotoSquare("daily-mine", currentUserId, links[currentUserId], true);
-  showPhotoSquare("daily-theirs", otherId, links[otherId], false);
+  showPhotoSquare("daily-mine", currentUserId, links[currentUserId], { canTake: true });
+  showPhotoSquare("daily-theirs", otherId, links[otherId], {});
+
+  loadCalendar(); // keep the calendar's dots up to date too
 }
 
-// Fill one of the two squares: the photo, or a button / "No photo yet"
-function showPhotoSquare(elementId, userId, url, isMine) {
+// Fill one photo square: the photo, or a button / "No photo".
+// canTake: show "Take today's photo" and "Replace" (only for your own, today)
+function showPhotoSquare(elementId, userId, url, { canTake = false, dayLabel = "today" } = {}) {
   const square = document.getElementById(elementId);
   square.innerHTML = ""; // clear it
 
@@ -65,9 +69,9 @@ function showPhotoSquare(elementId, userId, url, isMine) {
   if (url) {
     const img = document.createElement("img");
     img.src = url;
-    img.alt = `${name.textContent}'s photo today`;
+    img.alt = `${name.textContent}'s photo ${dayLabel}`;
     frame.append(img);
-  } else if (isMine) {
+  } else if (canTake) {
     const take = document.createElement("button");
     take.type = "button";
     take.className = "photo-take";
@@ -77,14 +81,14 @@ function showPhotoSquare(elementId, userId, url, isMine) {
   } else {
     const empty = document.createElement("p");
     empty.className = "photo-empty";
-    empty.textContent = "No photo yet";
+    empty.textContent = dayLabel === "today" ? "No photo yet" : "No photo";
     frame.append(empty);
   }
 
   square.append(name, frame);
 
   // Once you have a photo, you can swap it for a better one (today only)
-  if (url && isMine) {
+  if (url && canTake) {
     const replace = document.createElement("button");
     replace.type = "button";
     replace.className = "link-button";
@@ -169,4 +173,136 @@ async function savePhoto(blob) {
 
   // Replaced? Delete the old file so it doesn't use up storage
   if (oldPath) await db.storage.from(PHOTO_BUCKET).remove([oldPath]);
+}
+
+// =====================================================================
+//  THE CALENDAR: one month at a time. Dots show which days have photos
+//  (one dot per photo). Tap a day to see both photos from that day.
+// =====================================================================
+
+const thisMonth = new Date();
+let shownYear = thisMonth.getFullYear();
+let shownMonth = thisMonth.getMonth(); // 0 = January ... 11 = December
+let chosenDay = null;                  // the day you tapped, like "2026-12-15"
+
+// "2026-12-05" from year 2026, month 11 (December), day 5
+function dayKey(year, month, day) {
+  return `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+}
+
+// Ask the database which days this month have photos. This is a tiny
+// list of dates; no photos are downloaded until you tap a day.
+async function loadCalendar() {
+  const year = shownYear, month = shownMonth;
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const { data, error } = await db
+    .from("daily_photos")
+    .select("user_id, day")
+    .gte("day", dayKey(year, month, 1))
+    .lte("day", dayKey(year, month, daysInMonth));
+
+  if (year !== shownYear || month !== shownMonth) return; // you switched months while it loaded
+  if (error) {
+    setText("calendar-status", "Couldn't load the calendar. Try again in a moment.");
+    return;
+  }
+  setText("calendar-status", "");
+
+  // Count the photos on each day: { "2026-12-15": 2, ... }
+  const photoCount = {};
+  for (const row of data) photoCount[row.day] = (photoCount[row.day] || 0) + 1;
+  drawCalendar(year, month, daysInMonth, photoCount);
+}
+
+function drawCalendar(year, month, daysInMonth, photoCount) {
+  document.getElementById("calendar-month").textContent =
+    new Date(year, month, 1).toLocaleDateString("en-US", { month: "long", year: "numeric" });
+
+  // Don't let the › arrow go past the current month (the future has no photos)
+  const now = new Date();
+  document.getElementById("calendar-next").disabled =
+    year > now.getFullYear() || (year === now.getFullYear() && month >= now.getMonth());
+
+  const grid = document.getElementById("calendar-days");
+  grid.innerHTML = "";
+
+  // Empty spaces before the 1st, so it lands under the right weekday (Sunday first)
+  for (let i = 0; i < new Date(year, month, 1).getDay(); i++) {
+    grid.append(document.createElement("span"));
+  }
+
+  const today = todayKey();
+  for (let day = 1; day <= daysInMonth; day++) {
+    const key = dayKey(year, month, day);
+    const count = photoCount[key] || 0;
+
+    const cell = document.createElement("button");
+    cell.type = "button";
+    cell.className = "calendar-day";
+    if (count === 0) cell.classList.add("no-photos");
+    if (key === today) cell.classList.add("today");
+    if (key === chosenDay) cell.classList.add("chosen");
+    cell.setAttribute("aria-label", `${key}: ${count} photo${count === 1 ? "" : "s"}`);
+
+    const number = document.createElement("span");
+    number.textContent = day;
+    const dots = document.createElement("span");
+    dots.className = "calendar-dots";
+    dots.textContent = "•".repeat(count); // one dot per photo
+    cell.append(number, dots);
+
+    cell.addEventListener("click", () => showDay(key));
+    grid.append(cell);
+  }
+}
+
+// The ‹ and › arrows
+function changeMonth(step) {
+  shownMonth += step;
+  if (shownMonth < 0) { shownMonth = 11; shownYear--; }
+  if (shownMonth > 11) { shownMonth = 0; shownYear++; }
+  loadCalendar();
+}
+document.getElementById("calendar-prev").addEventListener("click", () => changeMonth(-1));
+document.getElementById("calendar-next").addEventListener("click", () => changeMonth(1));
+
+// ---------- Tapping a day: show both photos from that day, big ----------
+async function showDay(key) {
+  chosenDay = key;
+  for (const cell of document.querySelectorAll(".calendar-day")) {
+    cell.classList.toggle("chosen", cell.getAttribute("aria-label").startsWith(key + ":"));
+  }
+
+  const [year, month, day] = key.split("-").map(Number);
+  const label = new Date(year, month - 1, day).toLocaleDateString("en-US", {
+    weekday: "long", month: "short", day: "numeric", year: "numeric",
+  });
+  document.getElementById("day-detail").classList.remove("hidden");
+  document.getElementById("day-title").textContent = label;
+  setText("day-status", "Loading…");
+
+  const { data, error } = await db.from("daily_photos").select("user_id, path").eq("day", key);
+  if (chosenDay !== key) return; // you tapped another day while it loaded
+  if (error) {
+    setText("day-status", "Couldn't load that day's photos. Try again in a moment.");
+    return;
+  }
+
+  const links = {};
+  if (data.length) {
+    const { data: signed } = await db.storage
+      .from(PHOTO_BUCKET)
+      .createSignedUrls(data.map((row) => row.path), 3600);
+    (signed || []).forEach((link, i) => { links[data[i].user_id] = link.signedUrl; });
+  }
+  if (chosenDay !== key) return;
+  setText("day-status", "");
+
+  const otherId = Object.keys(CONFIG.people).find((id) => id !== currentUserId);
+  const dayLabel = `on ${label}`;
+  showPhotoSquare("day-mine", currentUserId, links[currentUserId], { dayLabel });
+  showPhotoSquare("day-theirs", otherId, links[otherId], { dayLabel });
+
+  // Bring the photos into view below the calendar
+  document.getElementById("day-detail").scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
