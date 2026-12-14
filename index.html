@@ -83,6 +83,15 @@
         <ul id="notes-list" class="notes-list"></ul>
       </section>
 
+      <!-- PAST TRIPS: a button that opens the list -->
+      <section class="trips">
+        <button type="button" id="trips-toggle" class="link-button">Past trips</button>
+        <div id="trips-panel" class="hidden">
+          <p id="trips-status" class="status"></p>
+          <ul id="trips-list" class="trips-list"></ul>
+        </div>
+      </section>
+
       <button type="button" id="sign-out" class="link-button">Sign out</button>
     </div>
 
@@ -101,6 +110,7 @@
   <script src="meetup.js"></script>
   <script src="notes.js"></script>
   <script src="location.js"></script>
+  <script src="trips.js"></script>
   <script src="account.js"></script>
 </body>
 </html>
