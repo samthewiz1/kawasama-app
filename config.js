@@ -31,4 +31,8 @@ const CONFIG = {
     "67c27491-c654-429f-82d7-bf7027bbd1cd": "Kawa",
   },
 
+  // Daily reminders: the PUBLIC half of the notification keys (safe here).
+  // The secret half lives only in Supabase (Edge Functions -> Secrets).
+  pushPublicKey: "BKNtx4RPVEvEQZjHb53Kl12o5Gtqge8U03RMtPnnu9mQkinTgVxkShbvJoYfYPLMb4jsm93Z_Td8MBx74E9J0t0",
+
 };

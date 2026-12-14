@@ -20,11 +20,13 @@ function setSignedIn(isSignedIn) {
   document.getElementById("app").classList.toggle("hidden", !isSignedIn);
 
   if (isSignedIn) {
-    showView("home"); // always start on Home after signing in
+    // Start on Home, or on Daily if you opened the app by tapping a reminder
+    showView(new URLSearchParams(location.search).get("open") === "daily" ? "daily" : "home");
     loadMeetup();
     loadNotes();
     refreshLocation();
     startLiveUpdates();
+    setupReminders();
   } else {
     stopLiveUpdates();
     forgetMeetup();     // remove this phone's saved copy of the date
