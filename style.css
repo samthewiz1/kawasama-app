@@ -43,11 +43,14 @@ body {
   padding-top: 8vh;
 }
 
-/* Notes, Daily and Trips start right at the top: the extra space above is
-   only for Home (and the sign-in screen). ":has" means "a page that has...":
-   here, a signed-in app whose Home view is hidden. */
+/* Notes, Daily and Trips start near the top: the big space above is only for
+   Home (and the sign-in screen). ":has" means "a page that has...": here, a
+   signed-in app whose Home view is hidden.
+   env(safe-area-inset-top) is the height of the iPhone's top bar (clock,
+   battery), which the app draws underneath. Leaving that much space keeps
+   the first line clear of the bar's blur, with a small gap below it. */
 .page:has(#app:not(.hidden) > #view-home.hidden) {
-  padding-top: 0;
+  padding-top: max(0px, calc(env(safe-area-inset-top) - 8px));
 }
 
 /* The signed-in app. The bottom padding leaves room so the tab bar
