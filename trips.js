@@ -65,11 +65,4 @@ function tripDate(trip) {
   });
 }
 
-// ---------- The "Past trips" button ----------
-document.getElementById("trips-toggle").addEventListener("click", () => {
-  const panel = document.getElementById("trips-panel");
-  const opening = panel.classList.contains("hidden");
-  panel.classList.toggle("hidden", !opening);
-  document.getElementById("trips-toggle").textContent = opening ? "Hide past trips" : "Past trips";
-  if (opening) loadTrips(); // fresh list every time you open it
-});
+// (nav.js calls loadTrips() whenever you open the Trips tab)

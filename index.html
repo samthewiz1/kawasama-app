@@ -33,8 +33,12 @@
       <p id="signin-status" class="status"></p>
     </section>
 
-    <!-- THE APP: shown once you're signed in -->
+    <!-- THE APP: shown once you're signed in. It has three "views" (Home,
+         Notes, Trips); the tab bar at the bottom shows one and hides the others. -->
     <div id="app" class="app hidden">
+
+     <!-- ========== HOME VIEW ========== -->
+     <section id="view-home" class="view">
 
       <!-- DISTANCE: how far apart you are (locations rounded to about 10 km) -->
       <section id="distance" class="distance">
@@ -72,7 +76,11 @@
         </form>
       </section>
 
-      <!-- NOTES -->
+      <button type="button" id="sign-out" class="link-button">Sign out</button>
+     </section>
+
+     <!-- ========== NOTES VIEW ========== -->
+     <section id="view-notes" class="view hidden">
       <section id="notes" class="notes">
         <h2 class="notes-title">Notes</h2>
         <form id="note-form" class="stack">
@@ -82,17 +90,23 @@
         <p id="notes-status" class="status"></p>
         <ul id="notes-list" class="notes-list"></ul>
       </section>
+     </section>
 
-      <!-- PAST TRIPS: a button that opens the list -->
+     <!-- ========== TRIPS VIEW ========== -->
+     <section id="view-trips" class="view hidden">
       <section class="trips">
-        <button type="button" id="trips-toggle" class="link-button">Past trips</button>
-        <div id="trips-panel" class="hidden">
-          <p id="trips-status" class="status"></p>
-          <ul id="trips-list" class="trips-list"></ul>
-        </div>
+        <h2 class="notes-title">Past trips</h2>
+        <p id="trips-status" class="status"></p>
+        <ul id="trips-list" class="trips-list"></ul>
       </section>
+     </section>
 
-      <button type="button" id="sign-out" class="link-button">Sign out</button>
+     <!-- ========== TAB BAR: always visible at the bottom ========== -->
+     <nav class="tab-bar">
+      <button type="button" class="tab" data-view="home"><span class="tab-icon">⏳</span>Home</button>
+      <button type="button" class="tab" data-view="notes"><span class="tab-icon">💌</span>Notes</button>
+      <button type="button" class="tab" data-view="trips"><span class="tab-icon">🗺️</span>Trips</button>
+     </nav>
     </div>
 
   </main>
@@ -111,6 +125,7 @@
   <script src="notes.js"></script>
   <script src="location.js"></script>
   <script src="trips.js"></script>
+  <script src="nav.js"></script>
   <script src="account.js"></script>
 </body>
 </html>

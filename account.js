@@ -20,6 +20,7 @@ function setSignedIn(isSignedIn) {
   document.getElementById("app").classList.toggle("hidden", !isSignedIn);
 
   if (isSignedIn) {
+    showView("home"); // always start on Home after signing in
     loadMeetup();
     loadNotes();
     refreshLocation();
